@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Professional prompt management dashboard for organizing and managing AI prompts efficiently">
+  <title>Prompt Management Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Main Container -->
+  <div class="app-container">
+    
+    <!-- Header -->
+    <header class="header" role="banner">
+      <div class="header-content">
+        <div class="header-left">
+          <h1 class="app-title">
+            <span class="icon">💬</span>
+            Prompt Manager
+          </h1>
+          <span class="version-badge">v1.0</span>
+        </div>
+        
+        <div class="header-center">
+          <div class="search-container">
+            <input 
+              type="search" 
+              id="searchInput" 
+              class="search-input" 
+              placeholder="Search prompts..."
+              aria-label="Search prompts"
+              autocomplete="off"
+            >
+            <span class="search-icon">🔍</span>
+          </div>
+        </div>
+        
+        <div class="header-right">
+          <button 
+            id="viewToggle" 
+            class="icon-btn" 
+            aria-label="Toggle view mode"
+            title="Switch view"
+          >
+            <span class="view-icon">📋</span>
+          </button>
+          <button 
+            id="themeToggle" 
+            class="icon-btn" 
+            aria-label="Toggle dark mode"
+            title="Toggle theme"
+          >
+            <span class="theme-icon">🌙</span>
+          </button>
+          <button 
+            id="addPromptBtn" 
+            class="btn btn-primary"
+            aria-label="Add new prompt"
+          >
+            <span>+</span> New Prompt
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      
+      <!-- Sidebar -->
+      <aside class="sidebar" role="complementary" aria-label="Filters and categories">
+        <div class="sidebar-section">
+          <h2 class="sidebar-title">Categories</h2>
+          <div id="categoryFilters" class="filter-group" role="group" aria-label="Category filters">
+            <button class="filter-btn active" data-category="all">
+              <span class="filter-count">0</span> All Prompts
+            </button>
+            <button class="filter-btn" data-category="system">
+              <span class="filter-count">0</span> System
+            </button>
+            <button class="filter-btn" data-category="few-shot">
+              <span class="filter-count">0</span> Few-Shot
+            </button>
+            <button class="filter-btn" data-category="chain-of-thought">
+              <span class="filter-count">0</span> Chain of Thought
+            </button>
+            <button class="filter-btn" data-category="custom">
+              <span class="filter-count">0</span> Custom
+            </button>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <h2 class="sidebar-title">Quick Filters</h2>
+          <div class="filter-group" role="group" aria-label="Quick filters">
+            <button id="favoritesFilter" class="filter-btn">
+              <span>⭐</span> Favorites
+            </button>
+            <button id="recentFilter" class="filter-btn">
+              <span>🕐</span> Recent (7 days)
+            </button>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <h2 class="sidebar-title">Tags</h2>
+          <div id="tagCloud" class="tag-cloud" role="list" aria-label="Available tags">
+            <!-- Dynamic tag buttons will be inserted here -->
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <h2 class="sidebar-title">Sort By</h2>
+          <select id="sortSelect" class="sort-select" aria-label="Sort prompts by">
+            <option value="date-desc">Newest First</option>
+            <option value="date-asc">Oldest First</option>
+            <option value="title-asc">Title (A-Z)</option>
+            <option value="title-desc">Title (Z-A)</option>
+            <option value="usage-desc">Most Used</option>
+            <option value="usage-asc">Least Used</option>
+            <option value="category">By Category</option>
+          </select>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content" role="main">
+        
+        <!-- Toolbar -->
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <span id="resultCount" class="result-count">0 prompts</span>
+            <button id="clearFilters" class="btn btn-text" style="display: none;">
+              Clear Filters
+            </button>
+          </div>
+          <div class="toolbar-right">
+            <button id="selectAllBtn" class="btn btn-text">Select All</button>
+            <button id="bulkDeleteBtn" class="btn btn-danger" style="display: none;">
+              Delete Selected
+            </button>
+          </div>
+        </div>
+
+        <!-- Prompts Container -->
+        <div id="promptsContainer" class="prompts-container" role="region" aria-live="polite">
+          <!-- Prompt cards/list items will be dynamically inserted here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+          <div class="empty-icon">📝</div>
+          <h2>No Prompts Yet</h2>
+          <p>Start by creating your first prompt or import existing ones</p>
+          <button class="btn btn-primary" onclick="document.getElementById('addPromptBtn').click()">
+            Create First Prompt
+          </button>
+        </div>
+
+        <!-- No Results State -->
+        <div id="noResults" class="empty-state" style="display: none;">
+          <div class="empty-icon">🔍</div>
+          <h2>No Results Found</h2>
+          <p>Try adjusting your filters or search terms</p>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+      <div class="footer-content">
+        <div class="footer-stats">
+          <span id="totalPrompts">0 prompts</span>
+          <span class="separator">•</span>
+          <span id="storageInfo">0 KB used</span>
+        </div>
+        <div class="footer-actions">
+          <button id="importBtn" class="btn btn-secondary">
+            <span>📥</span> Import
+          </button>
+          <button id="exportBtn" class="btn btn-secondary">
+            <span>📤</span> Export
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal: Add/Edit Prompt -->
+  <div id="promptModal" class="modal" role="dialog" aria-labelledby="modalTitle" aria-modal="true" style="display: none;">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add New Prompt</h2>
+        <button class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      
+      <form id="promptForm" class="modal-body">
+        <div class="form-group">
+          <label for="promptTitle" class="required">Title</label>
+          <input 
+            type="text" 
+            id="promptTitle" 
+            class="form-input" 
+            maxlength="100" 
+            required
+            placeholder="Enter prompt title..."
+          >
+          <span class="char-count">0/100</span>
+        </div>
+
+        <div class="form-group">
+          <label for="promptContent" class="required">Prompt Content</label>
+          <textarea 
+            id="promptContent" 
+            class="form-textarea" 
+            rows="8" 
+            required
+            placeholder="Enter your prompt content here..."
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="promptDescription">Description</label>
+          <textarea 
+            id="promptDescription" 
+            class="form-textarea" 
+            rows="3" 
+            maxlength="500"
+            placeholder="Optional description..."
+          ></textarea>
+          <span class="char-count">0/500</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="promptCategory" class="required">Category</label>
+            <select id="promptCategory" class="form-select" required>
+              <option value="">Select category...</option>
+              <option value="system">System</option>
+              <option value="few-shot">Few-Shot</option>
+              <option value="chain-of-thought">Chain of Thought</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="promptFavorite">
+              <input type="checkbox" id="promptFavorite" class="form-checkbox">
+              Mark as Favorite
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="promptTags">Tags (comma-separated)</label>
+          <input 
+            type="text" 
+            id="promptTags" 
+            class="form-input" 
+            placeholder="e.g., CoT, analysis, creative"
+          >
+          <small class="form-hint">Press Enter or comma to add tags</small>
+        </div>
+
+        <div class="form-group">
+          <label>Metadata (Optional)</label>
+          <div class="metadata-group">
+            <input 
+              type="text" 
+              id="metaAuthor" 
+              class="form-input" 
+              placeholder="Author"
+            >
+            <input 
+              type="text" 
+              id="metaVersion" 
+              class="form-input" 
+              placeholder="Version (e.g., 1.0)"
+            >
+            <textarea 
+              id="metaNotes" 
+              class="form-textarea" 
+              rows="2"
+              placeholder="Additional notes..."
+            ></textarea>
+          </div>
+        </div>
+      </form>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+        <button type="submit" form="promptForm" class="btn btn-primary">
+          <span id="submitBtnText">Save Prompt</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Export Options -->
+  <div id="exportModal" class="modal" role="dialog" aria-labelledby="exportModalTitle" aria-modal="true" style="display: none;">
+    <div class="modal-overlay"></div>
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h2 id="exportModalTitle">Export Prompts</h2>
+        <button class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Export Format</label>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" name="exportFormat" value="json" checked>
+              <span>JSON (Full data with metadata)</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="exportFormat" value="csv">
+              <span>CSV (Spreadsheet compatible)</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="exportFormat" value="markdown">
+              <span>Markdown (Documentation format)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Export Scope</label>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" name="exportScope" value="all" checked>
+              <span>All Prompts</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="exportScope" value="filtered">
+              <span>Current View Only</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="exportScope" value="favorites">
+              <span>Favorites Only</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+        <button type="button" id="confirmExport" class="btn btn-primary">
+          Download Export
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Import Prompts -->
+  <div id="importModal" class="modal" role="dialog" aria-labelledby="importModalTitle" aria-modal="true" style="display: none;">
+    <div class="modal-overlay"></div>
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h2 id="importModalTitle">Import Prompts</h2>
+        <button class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="importFile">Select JSON File</label>
+          <input 
+            type="file" 
+            id="importFile" 
+            class="form-input" 
+            accept=".json"
+          >
+          <small class="form-hint">Only JSON files exported from this app are supported</small>
+        </div>
+
+        <div id="importPreview" class="import-preview" style="display: none;">
+          <h3>Import Preview</h3>
+          <p id="importStats"></p>
+          
+          <div class="form-group">
+            <label>Conflict Resolution</label>
+            <div class="radio-group">
+              <label class="radio-label">
+                <input type="radio" name="importStrategy" value="skip" checked>
+                <span>Skip duplicates</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="importStrategy" value="overwrite">
+                <span>Overwrite existing</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="importStrategy" value="create">
+                <span>Create as new</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+        <button type="button" id="confirmImport" class="btn btn-primary" disabled>
+          Import Prompts
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Delete Confirmation -->
+  <div id="deleteModal" class="modal" role="dialog" aria-labelledby="deleteModalTitle" aria-modal="true" style="display: none;">
+    <div class="modal-overlay"></div>
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle">Confirm Deletion</h2>
+        <button class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <p id="deleteMessage">Are you sure you want to delete this prompt?</p>
+        <p class="warning-text">This action cannot be undone.</p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+        <button type="button" id="confirmDelete" class="btn btn-danger">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Hidden file input for import -->
+  <input type="file" id="hiddenFileInput" accept=".json" style="display: none;">
+
+  <!-- Main Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>
